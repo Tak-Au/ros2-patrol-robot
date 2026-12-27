@@ -25,7 +25,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'patrol = patrol.patrol:main'
+            'patrol = patrol.patrol:main',
+            'rabbit = patrol.rabbit:main'
         ],
     },
 )
