@@ -55,18 +55,38 @@ starting position. Restarting and setting the position right away fixed it.
 **The robot lost track of where it was.** The laser points didn't line up with
 the walls on the map. Resetting the position estimate until they matched fixed it.
 
-## Next steps
-
-- Avoid a moving obstacle
-- Navigate by GPS
-
-## Update
-Added a rabbit hopping around to simulate object avoidance.  
-Whenever the turtle detects the rabbit, it will try to move around it to go to the next nav point.
+## Avoiding a moving obstacle
 
 https://github.com/user-attachments/assets/f1b5054e-7dd2-4a13-89bb-73a0a0a50c52
 
+`rabbit.py` moves a box, the "rabbit", to a random place every 8 seconds while
+the robot patrols. The rabbit isn't on the map, so the robot has to see it with
+its laser and find a way around it to the next waypoint.
 
+The rabbit is 30 cm tall because the laser looks out about 16 cm above the
+floor. Anything shorter would be invisible to the robot.
 
+With the simulation running, add the rabbit:
+
+```bash
+ros2 run ros_gz_sim create -world default -name rabbit -file $HOME/ros2_ws/src/ros2-patrol-robot/patrol/models/rabbit.sdf -x -0.55 -y -0.5
+```
+
+Connect ROS to the simulator, and leave this running:
+
+```bash
+ros2 run ros_gz_bridge parameter_bridge /world/default/set_pose@ros_gz_interfaces/srv/SetEntityPose
+```
+
+Then, in another terminal, make it hop:
+
+```bash
+source ~/ros2_ws/install/setup.bash
+ros2 run patrol rabbit
+```
+## Next steps
+
+- Start everything with one command
+- Navigate by GPS
 
 
