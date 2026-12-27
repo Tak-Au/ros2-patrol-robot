@@ -60,5 +60,13 @@ the walls on the map. Resetting the position estimate until they matched fixed i
 - Avoid a moving obstacle
 - Navigate by GPS
 
+## Update
+Added a rabbit hopping around to simulate object avoidance.  
+Whenever the turtle detects the rabbit, it will try to move around it to go to the next nav point.
+
+https://github.com/user-attachments/assets/f1b5054e-7dd2-4a13-89bb-73a0a0a50c52
+
+
+
 
 
