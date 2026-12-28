@@ -21,7 +21,10 @@ def make_goal(x, y,ang):
 def main():
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     nav = BasicNavigator()
+    
     try:
+        nav.setInitialPose(make_goal(0.0,0.0,0.0))
+        nav.waitUntilNav2Active()
         while True:
             for number, (x, y,ang) in enumerate(SPOTS, start=1):
                 print(f'Going to spot {number}')
