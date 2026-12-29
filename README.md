@@ -11,7 +11,7 @@ and plans its own path around the pillars.
 
 ## How it works
 
-- `patrol.py` holds a list of waypoints: x, y and the angle to face
+- `patrol/config/route.yaml` holds the waypoints: x, y and the angle to face
 - Each angle is converted to a quaternion, the format ROS 2 uses for direction
 - Nav2's Simple Commander sends the robot to each waypoint in turn
 - If a waypoint is rejected or can't be reached, the robot skips it and carries on
@@ -30,21 +30,39 @@ colcon build --packages-select patrol
 source install/setup.bash
 ```
 
-Start the simulation with your own saved map:
+Start everything with one command:
 
 ```bash
-ros2 launch nav2_bringup tb3_simulation_launch.py slam:=False map:=$HOME/my_map.yaml
+ros2 launch patrol patrol.launch.py headless:=False
 ```
 
-Set the robot's position with **2D Pose Estimate** in RViz, then wait until
-Navigation says "active". In a second terminal:
+Gazebo and RViz open, and the robot starts its patrol by itself.
+`headless:=False` shows the Gazebo window.
+
+To change the route, edit the spots in `patrol/config/route.yaml`, then build
+again. Each spot is x, y and the angle to face.
+
+## Controlling the patrol
+
+While the robot is patrolling, open a second terminal.
+
+Pause it:
 
 ```bash
-source ~/ros2_ws/install/setup.bash
-ros2 run patrol patrol
+ros2 service call /pause_patrol std_srvs/srv/SetBool "{data: true}"
 ```
 
-The waypoints match my map, so change `SPOTS` in `patrol.py` to suit yours.
+Resume, and it goes back to the spot it was heading for:
+
+```bash
+ros2 service call /pause_patrol std_srvs/srv/SetBool "{data: false}"
+```
+
+Skip the current spot and go to the next one:
+
+```bash
+ros2 service call /skip_spot std_srvs/srv/Trigger
+```
 
 ## Problems I ran into
 
@@ -59,34 +77,15 @@ the walls on the map. Resetting the position estimate until they matched fixed i
 
 https://github.com/user-attachments/assets/f1b5054e-7dd2-4a13-89bb-73a0a0a50c52
 
-`rabbit.py` moves a box, the "rabbit", to a random place every 8 seconds while
+`rabbit.py` moves a box, the "rabbit", to a random place every 4 seconds while
 the robot patrols. The rabbit isn't on the map, so the robot has to see it with
 its laser and find a way around it to the next waypoint.
 
 The rabbit is 30 cm tall because the laser looks out about 16 cm above the
 floor. Anything shorter would be invisible to the robot.
 
-With the simulation running, add the rabbit:
+The launch command starts the rabbit too, so there is nothing extra to run.
 
-```bash
-ros2 run ros_gz_sim create -world default -name rabbit -file $HOME/ros2_ws/src/ros2-patrol-robot/patrol/models/rabbit.sdf -x -0.55 -y -0.5
-```
-
-Connect ROS to the simulator, and leave this running:
-
-```bash
-ros2 run ros_gz_bridge parameter_bridge /world/default/set_pose@ros_gz_interfaces/srv/SetEntityPose
-```
-
-Then, in another terminal, make it hop:
-
-```bash
-source ~/ros2_ws/install/setup.bash
-ros2 run patrol rabbit
-```
 ## Next steps
 
-- Start everything with one command
 - Navigate by GPS
-
-
