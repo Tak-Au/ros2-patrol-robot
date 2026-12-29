@@ -13,6 +13,7 @@ setup(
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/launch', glob('launch/*.launch.py')),
         ('share/' + package_name + '/maps', glob('maps/*')),
+        ('share/' + package_name + '/config', glob('config/*')),
         ('share/' + package_name + '/models', glob('models/*.sdf')),
     ],
     package_data={'': ['py.typed']},

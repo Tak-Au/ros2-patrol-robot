@@ -9,7 +9,9 @@ places = [(1.45,0.0), (1.1,-1.35), (2.55,-0.05), (3.6, 1.3), (1.4,2.4)]
 class Rabbit(Node):
     def __init__(self):
         super().__init__('rabbit')
-        self.timer = self.create_timer(8, self.hop)
+        self.declare_parameter('hop_every',8.0)
+        hop_every = self.get_parameter('hop_every').value
+        self.timer = self.create_timer(hop_every, self.hop)
         self.client = self.create_client(SetEntityPose, '/world/default/set_pose')
 
     def hop(self):

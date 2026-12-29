@@ -2,16 +2,21 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription, SetEnvironmentVariable
+from launch.actions import IncludeLaunchDescription, SetEnvironmentVariable, DeclareLaunchArgument
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
+from launch.substitutions import LaunchConfiguration
+
+
 
 
 def generate_launch_description():
     patrol_dir = get_package_share_directory('patrol')
     nav2_dir = get_package_share_directory('nav2_bringup')
     map_file = os.path.join(patrol_dir, 'maps', 'my_map.yaml')
+    route_file = os.path.join(patrol_dir, 'config', 'route.yaml')
     rabbit_file = os.path.join(patrol_dir, 'models', 'rabbit.sdf')
+
 
     simulator = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -28,6 +33,7 @@ def generate_launch_description():
     patrol_node = Node(
         package='patrol',
         executable='patrol',
+        parameters=[LaunchConfiguration('route')],
         output='screen',
         emulate_tty=True,
     )
@@ -35,6 +41,7 @@ def generate_launch_description():
     rabbit_node = Node(
         package='patrol',
         executable='rabbit',
+        parameters=[LaunchConfiguration('route')],
         output='screen',
         emulate_tty=True,
     )
@@ -54,8 +61,8 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        DeclareLaunchArgument('route', default_value = route_file),
         SetEnvironmentVariable('QT_QPA_PLATFORM', 'xcb'),
-        SetEnvironmentVariable('LIBGL_ALWAYS_SOFTWARE', '1'),
         simulator,
         bridge,
         patrol_node,
