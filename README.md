@@ -15,6 +15,9 @@ and plans its own path around the pillars.
 - Each angle is converted to a quaternion, the format ROS 2 uses for direction
 - Nav2's Simple Commander sends the robot to each waypoint in turn
 - If a waypoint is rejected or can't be reached, the robot skips it and carries on
+- TF2 converts the rabbit's position from the `map` frame to Gazebo's `world` frame.
+  The offset between the two never changes (-2.0 in x, -0.5 in y), so the launch
+  file announces it as a static transform. This puts the rabbit in the correct place
 
 ## How to run it
 

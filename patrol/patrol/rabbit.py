@@ -3,6 +3,10 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from ros_gz_interfaces.srv import SetEntityPose
 import random
+from geometry_msgs.msg import PoseStamped
+from tf2_ros import Buffer, TransformException, TransformListener
+import tf2_geometry_msgs
+
 
 places = [(1.45,0.0), (1.1,-1.35), (2.55,-0.05), (3.6, 1.3), (1.4,2.4)]
 
@@ -13,14 +17,26 @@ class Rabbit(Node):
         hop_every = self.get_parameter('hop_every').value
         self.timer = self.create_timer(hop_every, self.hop)
         self.client = self.create_client(SetEntityPose, '/world/default/set_pose')
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self)
 
     def hop(self):
         request = SetEntityPose.Request()
         request.entity.name = 'rabbit'
         request.entity.type = 2          # 2 means "model"
         x,y = random.choice(places)
-        request.pose.position.x = x-2.0
-        request.pose.position.y = y-.5
+        spot = PoseStamped()
+        spot.header.frame_id = 'map'
+        spot.pose.position.x = x
+        spot.pose.position.y = y
+        try:
+            in_world = self.tf_buffer.transform(spot, 'world')
+        except TransformException as error:
+            print(f'Rabbit is waiting: {error}')
+            return
+        request.pose = in_world.pose
+
+
         print ("Rabbit hopped to {0}, {1}".format(x,y))
         self.client.call_async(request)
 

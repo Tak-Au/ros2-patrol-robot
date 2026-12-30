@@ -30,6 +30,13 @@ def generate_launch_description():
         arguments=['/world/default/set_pose@ros_gz_interfaces/srv/SetEntityPose'],
     )
 
+    world_to_map = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        arguments=['--x', '-2.0', '--y', '-0.5',
+                   '--frame-id', 'world', '--child-frame-id', 'map'],
+    )
+
     patrol_node = Node(
         package='patrol',
         executable='patrol',
@@ -68,4 +75,5 @@ def generate_launch_description():
         patrol_node,
         rabbit_node,
         rabbit_body,
+        world_to_map,
     ])
