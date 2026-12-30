@@ -6,6 +6,7 @@ import random
 from geometry_msgs.msg import PoseStamped
 from tf2_ros import Buffer, TransformException, TransformListener
 import tf2_geometry_msgs
+import math
 
 
 places = [(1.45,0.0), (1.1,-1.35), (2.55,-0.05), (3.6, 1.3), (1.4,2.4)]
@@ -31,14 +32,18 @@ class Rabbit(Node):
         spot.pose.position.y = y
         try:
             in_world = self.tf_buffer.transform(spot, 'world')
+            in_robot = self.tf_buffer.transform(spot, 'base_link')
         except TransformException as error:
             print(f'Rabbit is waiting: {error}')
             return
-        request.pose = in_world.pose
+        distance = math.hypot(in_robot.pose.position.x,in_robot.pose.position.y)
+        if distance < 0.50:
+            print(f'Too close to the robot ({distance:.2f} m), skipping this hop')
 
-
-        print ("Rabbit hopped to {0}, {1}".format(x,y))
-        self.client.call_async(request)
+        else:
+            request.pose = in_world.pose
+            print ("Rabbit hopped to {0}, {1}".format(x,y))
+            self.client.call_async(request)
 
 
 def main():
